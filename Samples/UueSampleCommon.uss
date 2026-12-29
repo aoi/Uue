@@ -1,0 +1,30 @@
+.uue-card {
+    width: 480px;
+    padding: 12px;
+    margin-bottom: 12px;
+    border-radius: 8px;
+    background-color: rgb(40, 46, 58);
+}
+
+.uue-card-title {
+    font-size: 14px;
+    color: rgb(150, 170, 200);
+    margin-bottom: 6px;
+}
+
+.uue-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.uue-count {
+    min-width: 64px;
+    font-size: 24px;
+    -unity-text-align: middle-center;
+    color: rgb(240, 240, 240);
+}
+
+.uue-button {
+    min-width: 40px;
+    height: 32px;
+}

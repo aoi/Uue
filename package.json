@@ -1,0 +1,14 @@
+{
+  "name": "com.design-ambience.uue",
+  "version": "0.1.0",
+  "displayName": "Uue",
+  "description": "UI Toolkit custom-element framework for writing screen components.",
+  "unity": "6000.3",
+  "author": {
+    "name": "DesignAmbience"
+  },
+  "dependencies": {
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.test-framework": "1.9.0"
+  }
+}

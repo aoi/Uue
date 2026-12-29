@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="BadgeCard.uss" />
+    <Uue.Samples.BadgeCard class="uue-card">
+        <ui:Label text="BadgeCard (UXML-First)" class="uue-card-title" />
+        <ui:VisualElement class="uue-row">
+            <ui:Label name="badge-label" text="0" class="uue-count" />
+            <ui:Button name="boost-button" text="Boost" class="uue-button" />
+        </ui:VisualElement>
+    </Uue.Samples.BadgeCard>
+</ui:UXML>

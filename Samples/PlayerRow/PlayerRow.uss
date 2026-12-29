@@ -1,0 +1,17 @@
+@import url("../UueSampleCommon.uss");
+
+.player-row {
+    height: 28px;
+}
+
+.player-row__name {
+    flex-grow: 1;
+    color: rgb(230, 230, 230);
+}
+
+.player-row__score {
+    min-width: 60px;
+    -unity-text-align: middle-right;
+    margin-right: 8px;
+    color: rgb(255, 210, 90);
+}

@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="PlayerRow.uss" />
+    <Uue.Samples.PlayerRow class="uue-row player-row">
+        <ui:Label name="player-name" class="player-row__name">
+            <Bindings>
+                <ui:DataBinding property="text" data-source-path="Name" binding-mode="ToTarget" />
+            </Bindings>
+        </ui:Label>
+        <ui:Label name="player-score" class="player-row__score">
+            <Bindings>
+                <ui:DataBinding property="text" data-source-path="Score" binding-mode="ToTarget" />
+            </Bindings>
+        </ui:Label>
+        <ui:Button name="boost-button" text="+10" class="uue-button" />
+    </Uue.Samples.PlayerRow>
+</ui:UXML>

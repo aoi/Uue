@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="TodoItem.uss" />
+    <Uue.Samples.TodoItem class="uue-row todo-item">
+        <ui:Label name="todo-text" class="todo-item__text" />
+        <ui:Button name="remove-button" text="Remove" class="uue-button" />
+    </Uue.Samples.TodoItem>
+</ui:UXML>

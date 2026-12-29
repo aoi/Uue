@@ -1,0 +1,10 @@
+@import url("../UueSampleCommon.uss");
+
+.todo-item {
+    margin-top: 4px;
+}
+
+.todo-item__text {
+    flex-grow: 1;
+    color: rgb(230, 230, 230);
+}
