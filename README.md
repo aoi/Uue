@@ -6,7 +6,7 @@ UI Toolkit のカスタム要素で画面部品を書くための小さな枠組
 
 ## インストール
 
-Unity Package Manager の Git URL、またはプロジェクトの `Assets/` 配下へのサブモジュールで導入します。パッケージ名は `com.design-ambience.uue` です。
+Unity Package Manager の Git URL で導入します。パッケージ名は `com.design-ambience.uue` です。
 
 ```json
 {
