@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using UnityEditor;
-using UnityEditor.PackageManager;
 using UnityEngine;
 
 namespace Uue.Editor
@@ -37,7 +36,7 @@ namespace Uue.Editor
                 throw new ArgumentException("Asset path is empty.", nameof(assetPath));
 
             string normalized = assetPath.Replace('\\', '/');
-            PackageInfo info = PackageInfo.FindForAssetPath(normalized);
+            UnityEditor.PackageManager.PackageInfo info = UnityEditor.PackageManager.PackageInfo.FindForAssetPath(normalized);
             if (info != null && normalized.StartsWith("Packages/", StringComparison.Ordinal))
             {
                 string relative = normalized.Substring(info.assetPath.Length).TrimStart('/');
