@@ -3,7 +3,7 @@
     <Style src="project://database/Assets/OikazeUSS/Oikaze.uss?fileID=7433441132597879392&amp;guid=7b32d044a67e4e44ca6cedd7c3c1aafb&amp;type=3#Oikaze"/>
     <Uue.Samples.LeaderboardView player-row-template="project://database/Assets/Uue/Samples/PlayerRow/PlayerRow.uxml?fileID=9197481963319205126&amp;guid=538a2103cb7e4768973a4c686f1ae75c&amp;type=3#PlayerRow" class="uue-card">
         <ui:Label text="LeaderboardView (ListView + data binding)" class="uue-card-title"/>
-        <ui:VisualElement class="uue-row">
+        <ui:VisualElement class="uue-row leaderboard-view__actions">
             <ui:Button name="add-player-button" text="Add player" class="uue-button"/>
             <ui:Button name="remove-player-button" text="Remove first" class="uue-button"/>
             <ui:Button name="sort-button" text="Sort by score" class="uue-button"/>

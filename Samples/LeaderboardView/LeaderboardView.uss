@@ -1,3 +1,7 @@
 @import url("project://database/Assets/Uue/Samples/UueSampleCommon.uss?fileID=7433441132597879392&guid=b3f6cdc103af90f409609f54141056c0&type=3#UueSampleCommon");
 
+.leaderboard-view__actions {
+    gap: 8px;
+}
+
 

@@ -147,7 +147,7 @@ void AddItem(string text) =>
 
 ## VS Code 拡張
 
-Uueコンポーネントの開発を助ける VS Code 拡張があります。導入と使い方は https://github.com/aoi/UueVSCode の README を見てください。
+Uueコンポーネントの開発を助ける VS Code 拡張があります。Marketplace は https://marketplace.visualstudio.com/items?itemName=DesignAmbience.uue です。導入と使い方は https://github.com/aoi/UueVSCode の README を見てください。
 
 ## サンプル
 
