@@ -1,0 +1,18 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="SampleScreen.uss" />
+    <ui:Template name="CounterView" src="project://database/Assets/Uue/Samples/CounterView/CounterView.uxml?fileID=9197481963319205126&amp;guid=708192a3b4c5d6e7f8091a2b3c4d5e6f&amp;type=3#CounterView" />
+    <ui:Template name="TodoListView" src="project://database/Assets/Uue/Samples/TodoListView/TodoListView.uxml?fileID=9197481963319205126&amp;guid=b4c5d6e7f8091a2b3c4d5e6f708192a3&amp;type=3#TodoListView" />
+    <ui:Template name="LeaderboardView" src="project://database/Assets/Uue/Samples/LeaderboardView/LeaderboardView.uxml?fileID=9197481963319205126&amp;guid=7e4c1a92b8d64f0e9a3c5d7e1f2b4a60&amp;type=3#LeaderboardView" />
+    <ui:Template name="BadgeCard" src="project://database/Assets/Uue/Samples/BadgeCard/BadgeCard.uxml?fileID=9197481963319205126&amp;guid=9c2e7a1b4d8f4a6c9e3b5d7f1a0c2e4b&amp;type=3#BadgeCard" />
+    <Uue.Samples.SampleScreen class="sample-screen">
+        <ui:Label text="Uue Sample" class="sample-screen__title" />
+        <ui:Instance template="CounterView" />
+        <ui:VisualElement class="uue-row">
+            <ui:Button name="toggle-counter-button" text="Remove counter" class="uue-button" />
+            <ui:Label name="lifecycle-log" text="" class="sample-screen__log" />
+        </ui:VisualElement>
+        <ui:Instance template="TodoListView" />
+        <ui:Instance template="LeaderboardView" name="leaderboard" />
+        <ui:Instance template="BadgeCard" name="badge-card" />
+    </Uue.Samples.SampleScreen>
+</ui:UXML>

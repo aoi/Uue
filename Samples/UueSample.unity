@@ -329,7 +329,7 @@ PanelRenderer:
   m_MaskInteraction: 0
   serializedVersion: 1
   m_PanelSettings: {fileID: 11400000, guid: a7cc3f825c95b8642b62210bd7e3cffe, type: 2}
-  sourceAsset: {fileID: 9197481963319205126, guid: cb39355356ee69e4e81f3d7665d71542, type: 3}
+  sourceAsset: {fileID: 9197481963319205126, guid: 3c4d5e6f708192a3b4c5d6e7f8091a2b, type: 3}
   m_ParentUI: {fileID: 0}
   m_WorldSpaceSizeMode: 1
   m_WorldSpaceWidth: 1920

@@ -1,0 +1,5 @@
+@import url("../UueSampleCommon.uss");
+
+.todo-list-view__input {
+    flex-grow: 1;
+}

@@ -1,23 +1,19 @@
-@import url("UueSampleCommon.uss");
+@import url("../UueSampleCommon.uss");
 
-.uue-sample {
+.sample-screen {
     flex-grow: 1;
     padding: 24px;
     background-color: rgb(24, 28, 36);
 }
 
-.uue-title {
+.sample-screen__title {
     font-size: 28px;
     -unity-font-style: bold;
     color: rgb(240, 240, 240);
     margin-bottom: 12px;
 }
 
-.uue-log {
+.sample-screen__log {
     margin-left: 12px;
     color: rgb(150, 220, 150);
-}
-
-.uue-input {
-    flex-grow: 1;
 }

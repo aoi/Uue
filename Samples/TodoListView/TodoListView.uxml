@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="TodoListView.uss" />
+    <Uue.Samples.TodoListView class="uue-card" todo-item-template="project://database/Assets/Uue/Samples/TodoItem/TodoItem.uxml?fileID=9197481963319205126&amp;guid=863c05d4e8138cd46bf96f8a2829c203&amp;type=3#TodoItem">
+        <ui:Label text="TodoListView (template rows)" class="uue-card-title" />
+        <ui:VisualElement class="uue-row">
+            <ui:TextField name="todo-input" class="todo-list-view__input" />
+            <ui:Button name="add-button" text="Add" class="uue-button" />
+        </ui:VisualElement>
+        <ui:VisualElement name="todo-items" />
+    </Uue.Samples.TodoListView>
+</ui:UXML>

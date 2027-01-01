@@ -10,7 +10,7 @@ namespace Uue
     /// <summary>
     /// Base class for UI components written as UI Toolkit custom elements.
     /// Derive with [UxmlElement] and a partial class; the type then appears in UI Builder's Library.
-    /// UXML-first: a reusable component's UXML has the component type as its root, and UI Builder
+    /// UXML-first: a component's UXML has the component type as its root, and UI Builder
     /// places that UXML as a template instance. Children arrive after the constructor, so touch
     /// them in OnAttach. Code creates components with VisualTreeAsset.Instantiate&lt;T&gt;().
     ///

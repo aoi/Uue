@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="CounterView.uss" />
+    <Uue.Samples.CounterView name="counter" class="uue-card">
+        <ui:Label text="CounterView (Ref + On)" class="uue-card-title" />
+        <ui:VisualElement class="uue-row">
+            <ui:Button name="decrement-button" text="-" class="uue-button" />
+            <ui:Label name="count-label" text="0" class="uue-count" />
+            <ui:Button name="increment-button" text="+" class="uue-button" />
+        </ui:VisualElement>
+    </Uue.Samples.CounterView>
+</ui:UXML>
