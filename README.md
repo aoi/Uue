@@ -6,7 +6,7 @@ Uueコンポーネントは **UXML-first** です。Uueコンポーネントの 
 
 ## インストール
 
-Unity Package Manager の Git URL で導入します。パッケージ名は `com.design-ambience.uue` です。
+Unity Package Manager の Git URL で導入します。パッケージ名は `com.design-ambience.uue` です。推奨する Unity は 6.7 以降です。
 
 ```json
 {

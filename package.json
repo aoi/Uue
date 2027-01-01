@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "displayName": "Uue",
   "description": "UI Toolkit custom-element framework for writing screen components.",
-  "unity": "6000.3",
+  "unity": "6000.7",
   "author": {
     "name": "DesignAmbience"
   },
