@@ -19,35 +19,19 @@ namespace Uue.Editor
                 CheckAsset(assetPath);
         }
 
-        [MenuItem("Uue/Check BEM Classes")]
-        static void CheckAll()
-        {
-            string[] ussGuids = AssetDatabase.FindAssets("t:StyleSheet");
-            int checkedPairs = 0;
-            int warningCount = 0;
-            foreach (string guid in ussGuids)
-            {
-                string ussPath = AssetDatabase.GUIDToAssetPath(guid);
-                warningCount += CheckAsset(ussPath);
-                checkedPairs++;
-            }
-
-            Debug.Log($"[Uue] Checked {checkedPairs} style sheets. {warningCount} BEM warnings.");
-        }
-
-        static int CheckAsset(string assetPath)
+        static void CheckAsset(string assetPath)
         {
             if (string.IsNullOrEmpty(assetPath))
-                return 0;
+                return;
 
             string extension = Path.GetExtension(assetPath);
             if (extension != ".uss" && extension != ".uxml")
-                return 0;
+                return;
 
             string directory = Path.GetDirectoryName(assetPath);
             string stem = Path.GetFileNameWithoutExtension(assetPath);
             if (string.IsNullOrEmpty(directory) || !UueBemCheck.IsComponentPair(directory, stem))
-                return 0;
+                return;
 
             string uxmlPath = Path.Combine(directory, stem + ".uxml");
             string ussPath = Path.Combine(directory, stem + ".uss");
@@ -62,8 +46,6 @@ namespace Uue.Editor
                     $"[Uue] {stem}: class '{className}' is neither BEM for '{block}' nor a shared imported class.",
                     AssetDatabase.LoadAssetAtPath<Object>(assetPath.Replace('\\', '/')));
             }
-
-            return violations.Count;
         }
     }
 }

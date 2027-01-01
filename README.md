@@ -27,15 +27,17 @@ Unity Package Manager の Git URL で導入します。パッケージ名は `co
 - コードから作る部品は `template.Instantiate<T>()` で作ります。UXML は、作る側の部品が `[UxmlAttribute] VisualTreeAsset` で受け取ります。`Resources` は使いません。
 - UXML 同士の参照は GUID なので、Unity のビルドが依存関係をたどって必要な UXML だけを含めます。
 - ゲームロジックは Play Mode のランタイムパネルでのみ動かします。UI Builder と Edit Mode のプレビューでは `OnAttach` を呼びません。
+- 実行時の画面は Panel Renderer が UXML をパネルへ載せます。部品の処理は `OnAttach` / `OnDetach` に書き、MonoBehaviour の `OnEnable` でルートから子を探しません。
+- ゲーム側へ自分を渡す部品は、`OnAttach` で登録し、`OnDetach` で外します。
 
 ## 構成
 
 | パス | 役割 |
 | --- | --- |
 | `package.json` | UPM パッケージ定義 |
-| `UueElement.cs` | 基底クラス。`Ref` / `On` / `Track`、アタッチ寿命 |
+| `UueElement.cs` | 基底クラス。`Ref` / `On`、アタッチ寿命、付いているパネル |
 | `UueTemplateExtensions.cs` | コードから部品を作る `Instantiate<T>` |
-| `Editor/` | BEM class の確認 |
+| `Editor/` | BEM class の確認と部品ひな型の作成 |
 | `Samples/` | UueSample シーンとサンプル部品 |
 | `Tests/Editor/` | Edit Mode の単体テスト |
 
@@ -61,8 +63,18 @@ public partial class CounterView : UueElement
 - 名前付き子孫は `Ref<T>()` で取ります。プロパティ名 `CountLabel` は要素名 `count-label` に変換されます。先頭が小文字の名前はそのまま使います。`HUDPanel` は `hud-panel` です。
 - `Ref` の結果はデタッチまでキャッシュします。見つからない場合はエラーを1回出し、`null` を返します。
 - イベントは `OnAttach` で `On<TEvent>(element, handler)` に登録します。デタッチ時に自動で外れます。
-- 任意の後始末は `Track` に渡します。デタッチ中の `Track` はエラーになります。後始末は登録の逆順です。
-- 1つの部品の `OnAttach` / `OnDetach` / 後始末が例外を出しても、他の部品の処理は続けます。
+- イベント以外の後始末（C# イベントの解除、`LocalizedText` の破棄、スケジューラーの停止など）は `OnDetach` に書きます。
+- デタッチ中の `On` はエラーになります。
+- 1つの部品の `OnAttach` / `OnDetach` / `On` の解除が例外を出しても、他の部品の処理は続けます。
+- ゲーム側のオブジェクトへ自分を渡すときは、`OnAttach` で登録し、`OnDetach` で外します。相手は受け取ったインスタンスを保持します。
+
+### Panel Renderer
+
+Panel Renderer は UXML をパネルへ載せる役です。ルートは `Awake` / `OnEnable` / `Start` では使えず、公式の受け取り口は reload callback です。Uue ではそのルートを覚えて子を探す必要はありません。ツリーがパネルに付くと各部品の `OnAttach` が走ります。
+
+無効化するとツリーは残りますが、パネルからは外れるので `OnDetach` が走ります。再構築では `OnDetach` のあと、新しいツリーで `OnAttach` が再度走ります。
+
+ポインタが UI の上か、フォーカスを外す、入力欄にフォーカスがあるか、といったパネル全体の判定は、`UueElement.AttachedPanels` を見ます。いま付いている Uue 部品がある Player パネルが入ります。
 
 ### 寿命
 
@@ -71,16 +83,18 @@ public partial class CounterView : UueElement
 | コンストラクター | 要素だけができる。子と `[UxmlAttribute]` はまだ無い |
 | UXML の適用 | `[UxmlAttribute]` が入り、子が足される |
 | `AttachToPanelEvent` | Play Mode かつ Player パネルなら `OnAttach` |
-| `DetachFromPanelEvent` | `OnDetach` のあと Track した後始末、`Ref` キャッシュ破棄 |
+| `DetachFromPanelEvent` | `OnDetach` のあと `On` で付けたコールバックを外し、`Ref` キャッシュ破棄 |
 
-`RemoveFromHierarchy`、親の `Clear`、UIDocument の無効化や再構築でデタッチします。付け直すと `OnAttach` が再度走ります。
+`RemoveFromHierarchy`、親の `Clear`、Panel Renderer の無効化や再構築でデタッチします。付け直すと `OnAttach` が再度走ります。Panel Renderer は無効化してもツリーを残しますが、パネルからは外れるので `OnDetach` が走ります。
 
 ## 再利用する部品（UXML-first）
 
-1. 部品のフォルダーを作り、同じ名前で C# 型・UXML・USS を置く。
+1. 部品のフォルダーを作り、同じ名前で C# 型・UXML・USS を置く。Project ウィンドウで **Assets > Create > Uue Component** を使うと、この3点セットを作れる。
 2. C# 型に `[UxmlElement]` を付ける。
 3. UXML のルート要素をその型にし、冒頭の `<Style>` で同じフォルダーの USS を読む。class や inline style もルートに書ける。
 4. 画面へは UI Builder でその UXML を置く。
+
+ひな型の namespace は、作成先フォルダーかその親にある既存スクリプトから取る。見つからなければ namespace なしで作る。
 
 ```
 Samples/TodoItem/
@@ -93,7 +107,7 @@ Samples/TodoItem/
 - 部品の専用 class は BEM にします。ブロック名は型名を `ToElementName` と同じ規則で変換します。`TodoItem` は `todo-item`、要素は `todo-item__text`、修飾は `todo-item--selected` です。
 - 複数の部品が使う見た目（カード、行、ボタンなど）は共通 USS に置き、部品の USS の先頭で `@import url("../UueSampleCommon.uss");` します。共通 class（`uue-card`、`uue-button` など）はそのまま使います。部品を単体で置いても見た目が揃います。
 - 同じフォルダーに同じ名前の C#・UXML・USS がある部品は、Editor が専用 class を確認します。BEM でも共有 class でも `unity-` でもない名前は警告します。ソースは書き換えません。
-- USS と UXML の補完は、別配布の UUE USS 拡張です。class 候補の右側に `Block` / `Element` / `Modifier` / `Element modifier` / `Shared` を出します。部品の USS では `.` を打つと候補が開き、BEM でも共有 class でも `unity-` でもない名前に警告を出します。共通 USS ではこの即時候補と警告は出しません。VS Code 向けに公開する想定で、Cursor ではローカルの VSIX から入れます。
+- USS と UXML の補完は、別配布の Uue 拡張です。リポジトリは https://github.com/aoi/UueVSCode です。class 候補の右側に `Block` / `Element` / `Modifier` / `Element modifier` / `Shared` を出します。部品の USS では `.` を打つと候補が開き、BEM でも共有 class でも `unity-` でもない名前に警告を出します。共通 USS ではこの即時候補と警告は出しません。VS Code 向けに公開する想定で、Cursor ではローカルの VSIX から入れます。
 - 画面に1つしかないパネルは、画面の USS（`UueSample.uss`）に書きます。
 - `<Style>` は UXML の冒頭に置きます。テンプレートとして置くと `TemplateContainer` に付いて中の部品に効き、`Instantiate<T>` で作ると部品本体へ移ります。どちらでも同じルールが当たります。
 
@@ -164,7 +178,7 @@ ListView の `item-template` でも行は作れますが、行ごとに `Templat
 
 ## サンプル
 
-`Samples/UueSample.unity` を開いて Play します。
+`Samples/UueSample.unity` を開いて Play します。シーンの画面は Panel Renderer が載せます。
 
 画面（`UueSample.uxml` / `.uss`）、画面パネル（`SampleComponents.cs`）、共通 USS（`UueSampleCommon.uss`）は `Samples/` 直下にあります。再利用する部品は `Samples/<部品名>/` に C# 型・UXML・USS を置いています。
 
@@ -179,6 +193,6 @@ ListView の `item-template` でも行は作れますが、行ごとに `Templat
 
 ## テスト
 
-Edit Mode で `Uue.Tests` を実行します。`UueElementTests` は寿命、`Ref`、`On` を見ます。`UueTemplateTests` は `Instantiate<T>` の戻り値、props、ルート型の検査を見ます。
+Edit Mode で `Uue.Tests` を実行します。`UueElementTests` は寿命、`Ref`、`On` の付け外しを見ます。`UueTemplateTests` は `Instantiate<T>` の戻り値、props、ルート型の検査を見ます。`UueComponentTemplateTests` は部品ひな型の名前と namespace を見ます。
 
 Editor テストや Play Mode の成功だけでは、Web ビルドでの動作確認にはなりません。

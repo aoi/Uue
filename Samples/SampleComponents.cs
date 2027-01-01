@@ -22,11 +22,14 @@ namespace Uue.Samples
             // Keep the instance: while removed from the tree it can no longer be found with Ref().
             counter ??= Counter;
             if (counter != null)
-            {
                 counter.LifecycleChanged += Report;
-                Track(() => counter.LifecycleChanged -= Report);
-            }
             On<ClickEvent>(ToggleCounterButton, _ => ToggleCounter());
+        }
+
+        protected override void OnDetach()
+        {
+            if (counter != null)
+                counter.LifecycleChanged -= Report;
         }
 
         void ToggleCounter()

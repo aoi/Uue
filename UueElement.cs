@@ -15,20 +15,26 @@ namespace Uue
     /// them in OnAttach. Code creates components with VisualTreeAsset.Instantiate&lt;T&gt;().
     ///
     /// Lifecycle follows UI Toolkit: OnAttach on AttachToPanelEvent, OnDetach on DetachFromPanelEvent
-    /// (RemoveFromHierarchy, Clear, UIDocument disabled or rebuilt). Registrations made with Track / On
-    /// while attached are released on detach. OnAttach runs only in Play Mode on runtime panels, so game
-    /// logic never runs inside UI Builder or in edit-mode previews.
+    /// (RemoveFromHierarchy, Clear, PanelRenderer disabled or rebuilt). Callbacks registered with On
+    /// while attached are unregistered on detach. OnAttach runs only in Play Mode on runtime panels,
+    /// so game logic never runs inside UI Builder or in edit-mode previews.
     /// </summary>
     public abstract class UueElement : VisualElement
     {
         /// <summary>Lets tests run the lifecycle on editor panels outside Play Mode.</summary>
         internal static bool attachOnAnyPanel;
 
-        readonly List<Action> cleanups = new List<Action>();
+        static readonly Dictionary<IPanel, int> attachedPanelUsers = new Dictionary<IPanel, int>();
+
+        readonly List<Action> unregisterOnDetach = new List<Action>();
         readonly Dictionary<string, VisualElement> refs = new Dictionary<string, VisualElement>();
+        IPanel attachedPanel;
 
         /// <summary>True between OnAttach and OnDetach.</summary>
         public bool IsAttached { get; private set; }
+
+        /// <summary>Player panels that currently have at least one attached Uue element.</summary>
+        public static IEnumerable<IPanel> AttachedPanels => attachedPanelUsers.Keys;
 
         protected UueElement()
         {
@@ -39,35 +45,23 @@ namespace Uue
         /// <summary>Called when this element is attached to a runtime panel in Play Mode. Register events here.</summary>
         protected virtual void OnAttach() { }
 
-        /// <summary>Called when this element leaves its panel, before tracked cleanups run.</summary>
+        /// <summary>Called when this element leaves its panel, before On callbacks are unregistered.</summary>
         protected virtual void OnDetach() { }
 
-        /// <summary>Registers an action that runs on detach.</summary>
-        protected void Track(Action cleanup)
-        {
-            if (cleanup == null) return;
-            if (!IsAttached)
-            {
-                Debug.LogError($"[Uue] {GetType().Name}: Track() called while detached; the cleanup would never run.");
-                return;
-            }
-            cleanups.Add(cleanup);
-        }
-
-        /// <summary>Registers a disposable that is disposed on detach.</summary>
-        protected void Track(IDisposable disposable)
-        {
-            if (disposable != null) Track(disposable.Dispose);
-        }
-
         /// <summary>Registers a UI Toolkit event callback that is unregistered on detach.</summary>
-        protected void On<TEvent>(VisualElement element, EventCallback<TEvent> handler)
+        protected void On<TEvent>(VisualElement element, EventCallback<TEvent> handler,
+            TrickleDown useTrickleDown = TrickleDown.NoTrickleDown)
             where TEvent : EventBase<TEvent>, new()
         {
             // A missing element was already reported by Ref().
             if (element == null || handler == null) return;
-            element.RegisterCallback(handler);
-            Track(() => element.UnregisterCallback(handler));
+            if (!IsAttached)
+            {
+                Debug.LogError($"[Uue] {GetType().Name}: On() called while detached; the callback would never be removed.");
+                return;
+            }
+            element.RegisterCallback(handler, useTrickleDown);
+            unregisterOnDetach.Add(() => element.UnregisterCallback(handler, useTrickleDown));
         }
 
         /// <summary>
@@ -92,6 +86,8 @@ namespace Uue
         {
             if (IsAttached || !ShouldRun(evt.destinationPanel)) return;
             IsAttached = true;
+            attachedPanel = evt.destinationPanel;
+            TrackPanel(attachedPanel);
             Invoke(OnAttach);
         }
 
@@ -99,10 +95,26 @@ namespace Uue
         {
             if (!IsAttached) return;
             Invoke(OnDetach);
-            for (int i = cleanups.Count - 1; i >= 0; i--) Invoke(cleanups[i]);
-            cleanups.Clear();
+            for (int i = unregisterOnDetach.Count - 1; i >= 0; i--) Invoke(unregisterOnDetach[i]);
+            unregisterOnDetach.Clear();
             refs.Clear();
+            UntrackPanel(attachedPanel);
+            attachedPanel = null;
             IsAttached = false;
+        }
+
+        static void TrackPanel(IPanel panel)
+        {
+            if (panel == null) return;
+            attachedPanelUsers.TryGetValue(panel, out int users);
+            attachedPanelUsers[panel] = users + 1;
+        }
+
+        static void UntrackPanel(IPanel panel)
+        {
+            if (panel == null || !attachedPanelUsers.TryGetValue(panel, out int users)) return;
+            if (users <= 1) attachedPanelUsers.Remove(panel);
+            else attachedPanelUsers[panel] = users - 1;
         }
 
         static bool ShouldRun(IPanel panel) =>

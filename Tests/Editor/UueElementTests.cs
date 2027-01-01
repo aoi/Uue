@@ -31,7 +31,6 @@ namespace Uue.Tests
             public Label Title => Ref<Label>();
             public Label Explicit => Ref<Label>("explicit-name");
 
-            public void TrackLog(string entry) => Track(() => log.Add(entry));
             public void OnClick(VisualElement element) => On<ClickEvent>(element, _ => log.Add($"{id}.click"));
 
             protected override void OnAttach()
@@ -88,21 +87,21 @@ namespace Uue.Tests
         }
 
         [Test]
-        public void RemoveFromHierarchy_Detaches_AndRunsCleanupsInReverse()
+        public void RemoveFromHierarchy_Detaches()
         {
-            var probe = new Probe("p", log) { Attached = p => { p.TrackLog("cleanup1"); p.TrackLog("cleanup2"); } };
+            var probe = new Probe("p", log);
             panelRoot.Add(probe);
 
             probe.RemoveFromHierarchy();
 
-            Assert.That(log, Is.EqualTo(new[] { "p.attach", "p.detach", "cleanup2", "cleanup1" }));
+            Assert.That(log, Is.EqualTo(new[] { "p.attach", "p.detach" }));
             Assert.That(probe.IsAttached, Is.False);
         }
 
         [Test]
-        public void ReAdd_AttachesAgain_WithoutRerunningOldCleanups()
+        public void ReAdd_AttachesAgain()
         {
-            var probe = new Probe("p", log) { Attached = p => p.TrackLog("cleanup") };
+            var probe = new Probe("p", log);
             panelRoot.Add(probe);
             probe.RemoveFromHierarchy();
             log.Clear();
@@ -110,7 +109,7 @@ namespace Uue.Tests
             panelRoot.Add(probe);
             probe.RemoveFromHierarchy();
 
-            Assert.That(log, Is.EqualTo(new[] { "p.attach", "p.detach", "cleanup" }));
+            Assert.That(log, Is.EqualTo(new[] { "p.attach", "p.detach" }));
         }
 
         [Test]
@@ -172,22 +171,43 @@ namespace Uue.Tests
         }
 
         [Test]
-        public void ExceptionInHook_IsLogged_AndCleanupStillRuns()
+        public void ReAdd_OnDoesNotStackHandlers()
         {
+            var button = new Button();
+            var probe = new Probe("p", log);
+            probe.Add(button);
+            probe.Attached = p => p.OnClick(button);
+            panelRoot.Add(probe);
+            probe.RemoveFromHierarchy();
+            panelRoot.Add(probe);
+            log.Clear();
+
+            SendClick(button);
+
+            Assert.That(log, Is.EqualTo(new[] { "p.click" }));
+        }
+
+        [Test]
+        public void ExceptionInHook_IsLogged_AndOnStillUnregisters()
+        {
+            var button = new Button();
             var probe = new Probe("p", log)
             {
                 Attached = p =>
                 {
-                    p.TrackLog("cleanup");
+                    p.OnClick(button);
                     throw new InvalidOperationException("boom");
                 },
             };
+            probe.Add(button);
 
             LogAssert.Expect(LogType.Exception, new Regex("boom"));
             panelRoot.Add(probe);
+            log.Clear();
             probe.RemoveFromHierarchy();
+            SendClick(button);
 
-            Assert.That(log, Does.Contain("cleanup"));
+            Assert.That(log, Is.EqualTo(new[] { "p.detach" }));
         }
 
         [Test]
